@@ -1,36 +1,81 @@
-const { app, BrowserWindow } = require("electron");
+const { app, BrowserWindow, ipcMain, screen } = require('electron');
+const path = require('path');
 
-function createWindow() {
+let mainWindow = null;
 
-    const win = new BrowserWindow({
+const WINDOW_WIDTH = 260;
+const WINDOW_HEIGHT = 330;
+const CORNER_MARGIN = 20;
 
-    width:350,
-    height:420,
-
-    transparent:true,
-    frame:false,
-    alwaysOnTop:true,
-    skipTaskbar:true,
-    resizable:false,
-    hasShadow:false,
-
-    webPreferences:{
-        nodeIntegration:true,
-        contextIsolation:false
-    }
-
-});
-
-    win.loadFile("index.html");
-
-    const { screen } = require("electron");
-
-const primaryDisplay = screen.getPrimaryDisplay();
-
-const { width, height } = primaryDisplay.workAreaSize;
-
-win.setPosition(width - 350, height - 420);
-
+function getBottomRightPosition() {
+  const primaryDisplay = screen.getPrimaryDisplay();
+  const { width, height } = primaryDisplay.workAreaSize;
+  const x = width - WINDOW_WIDTH - CORNER_MARGIN;
+  const y = height - WINDOW_HEIGHT - CORNER_MARGIN;
+  return { x, y };
 }
 
+function createWindow() {
+  const position = getBottomRightPosition();
+
+  mainWindow = new BrowserWindow({
+    width: WINDOW_WIDTH,
+    height: WINDOW_HEIGHT,
+    x: position.x,
+    y: position.y,
+    frame: false,
+    transparent: true,
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    resizable: false,
+    movable: false,
+    hasShadow: false,
+    fullscreenable: false,
+    focusable: true,
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      backgroundThrottling: false,
+    },
+  });
+
+  mainWindow.setAlwaysOnTop(true, 'screen-saver');
+  mainWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+
+  mainWindow.loadFile('index.html');
+
+  mainWindow.once('ready-to-show', () => {
+    mainWindow.show();
+  });
+
+  mainWindow.on('closed', () => {
+    mainWindow = null;
+  });
+}
+
+ipcMain.handle('app:quit', () => {
+  app.quit();
+});
+
+ipcMain.handle('app:sleep', () => {
+  if (mainWindow) {
+    mainWindow.hide();
+  }
+});
+
 app.whenReady().then(createWindow);
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') {
+    app.quit();
+  }
+});
+
+app.on('activate', () => {
+  if (BrowserWindow.getAllWindows().length === 0) {
+    createWindow();
+  }
+});

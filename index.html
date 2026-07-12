@@ -1,37 +1,31 @@
 <!DOCTYPE html>
-
-<html>
-
+<html lang="en">
 <head>
-
-<meta charset="UTF-8">
-
-<title>Buddy Bunny</title>
-
-<link rel="stylesheet" href="style.css">
-
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline';" />
+  <title>Buddy Bunny - KOO</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
-
 <body>
+  <div id="app">
+    <div id="speech-bubble">
+      <p id="speech-text">Yoooo Gunjan 💜</p>
+    </div>
 
-<div id="bubble">
+    <div id="koo-wrapper">
+      <div id="koo-shadow"></div>
+      <img id="koo" src="assets/koo_idle.png" draggable="false" alt="KOO" />
+    </div>
 
-    Yoooo Gunjan 💜
+    <div id="context-menu" class="hidden">
+      <button id="menu-statistics" class="menu-item">Statistics</button>
+      <button id="menu-settings" class="menu-item">Settings</button>
+      <button id="menu-sleep" class="menu-item">Sleep</button>
+      <div class="menu-divider"></div>
+      <button id="menu-exit" class="menu-item menu-item-danger">Exit</button>
+    </div>
+  </div>
 
-</div>
-
-<div id="buddy">
-
-    <img
-        id="koo"
-        src="assets/koo_idle.png"
-        alt="KOO"
-    >
-
-</div>
-
-<script src="script.js"></script>
-
+  <script src="renderer.js"></script>
 </body>
-
 </html>
